@@ -16,8 +16,7 @@ test('archcode can assume the GitHub OIDC role from release tags and main', () =
           Condition: {
             StringLike: {
               'token.actions.githubusercontent.com:sub': Match.arrayWith([
-                'repo:marciocadev/archcode:ref:refs/tags/v*',
-                'repo:marciocadev/archcode:ref:refs/heads/main',
+                'repo:marciocadev@67694075/archcode@1477013355:*',
               ]),
             },
           },

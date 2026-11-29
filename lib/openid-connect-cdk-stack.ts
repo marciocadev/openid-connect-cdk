@@ -2,7 +2,7 @@ import { ManagedPolicy, OidcProviderNative, OpenIdConnectPrincipal, Role } from 
 import { CfnOutput, Duration, Stack, StackProps } from 'aws-cdk-lib/core';
 import { Construct } from 'constructs';
 
-const REPO_LIST: { owner: string, repo: string, filter?: string }[] = [
+const REPO_LIST: { owner: string, repo: string, filter?: string, subject?: string }[] = [
   {
     owner: "marciocadev",
     repo: "openid-connect-cdk",
@@ -18,12 +18,9 @@ const REPO_LIST: { owner: string, repo: string, filter?: string }[] = [
   {
     owner: "marciocadev",
     repo: "archcode",
-    filter: "ref:refs/tags/v*",
-  },
-  {
-    owner: "marciocadev",
-    repo: "archcode",
-    filter: "ref:refs/heads/main",
+    // This repository uses GitHub's immutable OIDC subject, so the claim
+    // carries the owner and repository ids instead of the repository name.
+    subject: "repo:marciocadev@67694075/archcode@1477013355:*",
   },
 ];
 
@@ -40,7 +37,7 @@ export class OpenidConnectCdkStack extends Stack {
     });
 
     const repoSub = REPO_LIST.map(
-      (r) => `repo:${r.owner}/${r.repo}:${r.filter ?? '*'}`
+      (r) => r.subject ?? `repo:${r.owner}/${r.repo}:${r.filter ?? '*'}`
     );
 
     const oidcRole = new Role(this, "GitHubOidcRole", {
