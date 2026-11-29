@@ -15,6 +15,16 @@ const REPO_LIST: { owner: string, repo: string, filter?: string }[] = [
     owner: "marciocadev",
     repo: "aws-apigateway-dynamodb-cdk",
   },
+  {
+    owner: "marciocadev",
+    repo: "archcode",
+    filter: "ref:refs/tags/v*",
+  },
+  {
+    owner: "marciocadev",
+    repo: "archcode",
+    filter: "ref:refs/heads/main",
+  },
 ];
 
 export class OpenidConnectCdkStack extends Stack {

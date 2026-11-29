@@ -1,17 +1,28 @@
-// import * as cdk from 'aws-cdk-lib/core';
-// import { Template } from 'aws-cdk-lib/assertions';
-// import * as OpenidConnectCdk from '../lib/openid-connect-cdk-stack';
+import { App } from 'aws-cdk-lib/core';
+import { Match, Template } from 'aws-cdk-lib/assertions';
+import { OpenidConnectCdkStack } from '../lib/openid-connect-cdk-stack';
 
-// example test. To run these tests, uncomment this file along with the
-// example resource in lib/openid-connect-cdk-stack.ts
-test('SQS Queue Created', () => {
-//   const app = new cdk.App();
-//     // WHEN
-//   const stack = new OpenidConnectCdk.OpenidConnectCdkStack(app, 'MyTestStack');
-//     // THEN
-//   const template = Template.fromStack(stack);
+test('archcode can assume the GitHub OIDC role from release tags and main', () => {
+  const app = new App();
+  const stack = new OpenidConnectCdkStack(app, 'TestStack');
+  const template = Template.fromStack(stack);
 
-//   template.hasResourceProperties('AWS::SQS::Queue', {
-//     VisibilityTimeout: 300
-//   });
+  template.hasResourceProperties('AWS::IAM::Role', {
+    RoleName: 'GitHubOidcRole',
+    AssumeRolePolicyDocument: {
+      Statement: Match.arrayWith([
+        Match.objectLike({
+          Action: 'sts:AssumeRoleWithWebIdentity',
+          Condition: {
+            StringLike: {
+              'token.actions.githubusercontent.com:sub': Match.arrayWith([
+                'repo:marciocadev/archcode:ref:refs/tags/v*',
+                'repo:marciocadev/archcode:ref:refs/heads/main',
+              ]),
+            },
+          },
+        }),
+      ]),
+    },
+  });
 });
